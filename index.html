@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Jumagi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+
+  .stage {
+    --u: calc(min(100vw, 177.78vh) / 100);   /* 1% of stage width */
+    position: relative;
+    width: min(100vw, 177.78vh);
+    height: min(56.25vw, 100vh);
+    overflow: hidden;
+    background: #0d0716;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+  }
+
+  /* ---------- scenes ---------- */
+  .scene {
+    --d: .3s;
+    position: absolute; inset: 0; overflow: hidden;
+    opacity: 0; transition: opacity .8s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scene.active { opacity: 1; }
+
+  .glow {
+    font-family: 'Anton', 'Impact', sans-serif;
+    color: #ff6a4d;
+    text-transform: uppercase;
+    text-shadow: 0 0 calc(var(--u) * .8) #ff4020, 0 0 calc(var(--u) * 2.4) #ff2a10, 0 0 calc(var(--u) * 5) rgba(255, 42, 16, .8);
+    animation: flicker 3.2s infinite;
+  }
+  @keyframes flicker { 0%, 100% { opacity: 1 } 46% { opacity: 1 } 48% { opacity: .82 } 50% { opacity: 1 } 78% { opacity: .92 } }
+
+  .small {
+    font-weight: 600; text-transform: uppercase;
+    letter-spacing: .38em; font-size: calc(var(--u) * 1.35);
+  }
+
+  /* ---------- scene 1: intro / scene 5: date (rain bg) ---------- */
+  .bg-rain { background: linear-gradient(100deg, #0f0a22 0%, #34102f 50%, #7b1f3a 100%); }
+  .bg-rain::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255, 60, 40, .12), transparent 60%); }
+  .stack { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .scene .stack > * { opacity: 0; transform: translateY(calc(var(--u) * 1.2)); }
+  .scene.active .stack > * { animation: rise 1s ease var(--d) forwards; }
+  .scene.active .stack > *:nth-child(2) { animation-delay: calc(var(--d) + .35s); }
+  .scene.active .stack > *:nth-child(3) { animation-delay: calc(var(--d) + .7s); }
+  .scene.active .stack > *:nth-child(4) { animation-delay: calc(var(--d) + 1s); }
+  .scene.active .stack > *:nth-child(5) { animation-delay: calc(var(--d) + 1.3s); }
+  .scene.leave .stack > * { opacity: 1; transform: none; }   /* keep content visible while sliding out */
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  #s-intro .glow { font-size: calc(var(--u) * 7); margin-top: calc(var(--u) * .6); letter-spacing: .02em; }
+
+  #s-date .glow { font-size: calc(var(--u) * 13.5); margin: calc(var(--u) * 1.4) 0; letter-spacing: .01em; }
+  #s-date .small.mid { letter-spacing: .5em; font-size: calc(var(--u) * 1.2); }
+  #s-date .venue { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * .9); letter-spacing: .4em; font-weight: 500; color: rgba(255, 255, 255, .85); }
+  #s-date .organizers { margin-top: calc(var(--u) * 1.4); font-size: calc(var(--u) * .8); letter-spacing: .35em; font-weight: 500; color: rgba(255, 255, 255, .7); }
+
+  /* ---------- scene 2: coral title card ---------- */
+  #s-title { background: radial-gradient(ellipse at 50% 50%, #ff6558 0%, #ea4b44 55%, #cf3a3a 100%); }
+  #s-title .center { position: relative; margin-left: calc(var(--u) * 12); text-align: left; color: #111; }
+  #s-title .the { font-family: 'Playfair Display', serif; font-weight: 700; font-size: calc(var(--u) * 2); letter-spacing: .1em; }
+  #s-title .wedding { font-family: 'Anton', 'Impact', sans-serif; font-size: calc(var(--u) * 10); line-height: .95; letter-spacing: .01em; }
+  #s-title .year { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; color: #fff; font-size: calc(var(--u) * 2.5); margin: calc(var(--u) * -.4) 0 0 calc(var(--u) * 1.2); }
+  #s-title .center > * { opacity: 0; transform: scale(.9); }
+  #s-title.active .center > * { animation: pop .7s ease var(--d) forwards; }
+  #s-title.active .center > :nth-child(2) { animation-delay: calc(var(--d) + .15s); }
+  #s-title.active .center > :nth-child(3) { animation-delay: calc(var(--d) + .35s); }
+  #s-title.leave .center > * { opacity: 1; transform: none; }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+
+  .side {
+    position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+    writing-mode: vertical-rl; font-family: 'Anton', 'Impact', sans-serif; text-transform: uppercase;
+    font-size: calc(var(--u) * 6); line-height: .85; white-space: nowrap; color: #0e0a0a;
+    transition: left 1s cubic-bezier(.2, .8, .2, 1), right 1s cubic-bezier(.2, .8, .2, 1);
+  }
+  .side.l { left: calc(var(--u) * -14); transform: rotate(180deg); }   /* reads bottom to top */
+  .side.r { right: calc(var(--u) * -14); }                             /* reads top to bottom */
+  #s-title:is(.active, .leave) .side.l { left: calc(var(--u) * .3); }
+  #s-title:is(.active, .leave) .side.r { right: calc(var(--u) * .3); }
+  #s-title.active .side { transition-delay: .4s; }
+
+  /* ---------- scene 3: it's official ---------- */
+  #s-official { background: linear-gradient(90deg, #f1532f 0%, #d8412c 28%, #5a2a5e 58%, #1a0f35 85%, #120a28 100%); justify-content: flex-start; }
+  #s-official::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(10, 4, 20, .75) 100%); z-index: 1; }
+  #s-official .figure { position: absolute; left: 32%; bottom: 0; height: 104%; width: auto; transform: translateY(8%); opacity: 0; transition: transform 1.6s ease, opacity 1s ease; }
+  #s-official:is(.active, .leave) .figure { transform: none; opacity: 1; }
+  #s-official.active .figure { transition-delay: .4s; }
+  #s-official .stack { position: absolute; left: 0; right: 0; bottom: 6%; z-index: 3; }
+  #s-official .glow { font-size: calc(var(--u) * 5.2); }
+  #s-official .small { font-size: calc(var(--u) * 1); letter-spacing: .3em; margin-top: calc(var(--u) * .4); }
+
+  /* ---------- scene 4: bat signal + skyline ---------- */
+  #s-sky { background: radial-gradient(ellipse at 50% 22%, #f27c92 0%, #d9506e 40%, #b53b5a 100%); }
+  .signal {
+    position: absolute; top: 8%; left: 50%; width: calc(var(--u) * 28); height: calc(var(--u) * 12.6);
+    transform: translateX(-50%) scale(.6); opacity: 0; border: 2px solid #3a1020; border-radius: 50%;
+    background: radial-gradient(ellipse, #ffd2dc 0%, #f58ea3 60%, #e56d88 100%);
+    display: flex; align-items: center; justify-content: center; z-index: 2;
+    transition: transform 1.2s ease, opacity 1s ease;
+  }
+  #s-sky:is(.active, .leave) .signal { transform: translateX(-50%) scale(1); opacity: 1; }
+  #s-sky.active .signal { transition-delay: .4s; }
+  .signal svg { width: 78%; fill: #1f0b14; }
+  .beam {
+    position: absolute; left: 0; right: 0; top: 18%; bottom: 0;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, .02), rgba(255, 255, 255, .34));
+    clip-path: polygon(43% 0, 57% 0, 78% 100%, 22% 100%);
+    opacity: 0; transition: opacity 1.4s ease .4s;
+  }
+  #s-sky:is(.active, .leave) .beam { opacity: 1; }
+  .skyline { position: absolute; left: 0; bottom: 0; width: 100%; height: 36%; transform: translateY(40%); transition: transform 1.4s ease; z-index: 1; }
+  #s-sky:is(.active, .leave) .skyline { transform: none; }
+  #s-sky.active .skyline { transition-delay: .3s; }
+  .skyline.back { height: 32%; opacity: .45; z-index: 0; }
+  #s-sky .stack { position: absolute; left: 0; right: 0; top: 70%; z-index: 4; }
+  #s-sky h2 {
+    font-family: 'Anton', 'Impact', sans-serif; font-weight: 400; text-transform: uppercase; color: #fff;
+    font-size: calc(var(--u) * 4.8); letter-spacing: .03em;
+    text-shadow: 0 0 calc(var(--u) * .6) #fff, 0 0 calc(var(--u) * 2) rgba(255, 190, 210, .9);
+  }
+  #s-sky .small { font-size: calc(var(--u) * .8); letter-spacing: .35em; margin-top: calc(var(--u) * .4); }
+
+  /* ---------- global layers ---------- */
+  #rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .7s; }
+  .stage.rain #rain { opacity: 1; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8; }
+  #bats { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  .bat { position: absolute; fill: #120408; }
+  .bat svg { width: 100%; height: auto; display: block; animation: flap .28s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+  @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+
+  /* ---------- video controls ---------- */
+  #fade { position: absolute; inset: 0; background: #07030c; opacity: 0; pointer-events: none; z-index: 7; transition: opacity 1s ease; }
+  #fade.on { opacity: 1; }
+  .progress { position: absolute; left: 0; bottom: 0; height: calc(var(--u) * .35); width: 0; background: #ff6a4d; box-shadow: 0 0 8px #ff4020; z-index: 15; }
+  .replay {
+    position: absolute; z-index: 15; left: 50%; bottom: calc(var(--u) * 2.4); transform: translateX(-50%);
+    font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; font-size: calc(var(--u) * .9);
+    color: #fff; background: rgba(0, 0, 0, .35); border: 1.5px solid rgba(255, 255, 255, .7); border-radius: 999px;
+    padding: calc(var(--u) * .7) calc(var(--u) * 1.8); cursor: pointer; transition: opacity .5s, background .3s;
+  }
+  .replay:hover { background: rgba(0, 0, 0, .6); }
+  .replay.hidden { opacity: 0; pointer-events: none; }</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="bat-shape" viewBox="0 0 100 50">
+      <path d="M50 6 L54 15 L60 13 Q74 5 100 9 Q90 17 88 31 Q80 24 74 31 Q66 24 62 37 Q56 30 50 46 Q44 30 38 37 Q34 24 26 31 Q20 24 12 31 Q10 17 0 9 Q26 5 40 13 L46 15 Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="stage" id="stage">
+  <!-- 1. intro -->
+  <section class="scene bg-rain" id="s-intro">
+    <div class="stack">
+      <div class="small">The city never saw this coming</div>
+      <div class="glow">The Jumagi</div>
+    </div>
+  </section>
+
+  <!-- 2. title card -->
+  <section class="scene" id="s-title">
+    <div class="side l" data-fill="groom">Groom Name</div>
+    <div class="side r" data-fill="bride">Bride Name</div>
+    <div class="center">
+      <div class="the">THE</div>
+      <div class="wedding">JUMAGI</div>
+      <div class="year">of the year</div>
+    </div>
+  </section>
+
+  <!-- 3. it's official -->
+  <section class="scene" id="s-official">
+    <svg class="figure" viewBox="0 0 440 520" preserveAspectRatio="xMinYMax meet">
+      <defs>
+        <linearGradient id="fg" x1="0" y1="0" x2="1" y2="0.3">
+          <stop offset="0" stop-color="#4f6f98"/><stop offset=".45" stop-color="#3a3f78"/><stop offset="1" stop-color="#1c1240"/>
+        </linearGradient>
+      </defs>
+      <path d="M8 520 L8 250 Q0 120 120 66 L168 52 L192 4 L214 46 Q330 52 380 150 Q412 230 424 420 L446 520 Z"
+            fill="url(#fg)" stroke="#8fdcff" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M8 520 L8 392 Q10 330 90 318 Q160 310 170 380 L176 520 Z" fill="#161a45" opacity=".9"/>
+    </svg>
+    <div class="stack">
+      <div class="glow">It's Official</div>
+      <div class="small">It's our Jumagi</div>
+    </div>
+  </section>
+
+  <!-- 4. bat signal + skyline -->
+  <section class="scene" id="s-sky">
+    <div class="beam"></div>
+    <div class="signal"><svg viewBox="0 0 100 50"><use href="#bat-shape"/></svg></div>
+    <svg class="skyline back" id="sky-back" viewBox="0 0 1600 300" preserveAspectRatio="none"></svg>
+    <svg class="skyline" id="sky-front" viewBox="0 0 1600 300" preserveAspectRatio="none"></svg>
+    <div class="stack">
+      <h2><span data-fill="groom">Groom Name</span> &amp; <span data-fill="bride">Bride Name</span></h2>
+      <div class="small" data-fill="tagline">When the night calls. We answer.</div>
+    </div>
+  </section>
+
+  <!-- 5. date -->
+  <section class="scene bg-rain" id="s-date">
+    <div class="stack">
+      <div class="small">Save the night</div>
+      <div class="glow" data-fill="date">01.01.2027</div>
+      <div class="small mid">Be there.</div>
+      <div class="small venue" data-fill="venue">Venue</div>
+      <div class="small organizers" data-fill="organizers">Organized by</div>
+    </div>
+  </section>
+
+  <canvas id="rain"></canvas>
+  <div id="bats"></div>
+  <div id="flash"></div>
+
+  <div id="fade"></div>
+  <div class="progress" id="bar"></div>
+  <button class="replay hidden" id="replay">&#8635; Replay</button>
+</div>
+
+<script>
+/* ===== EDIT YOUR DETAILS HERE ===== */
+const CONFIG = {
+  groom: 'Syed Faisal Uddin',
+  bride: 'Saima Shakir',
+  date: '28.12.2026',
+  venue: 'White Rose Farm House, Moinabad',
+  organizers: 'Organized by: Chachas and Phupus',
+  tagline: 'When the night calls. We answer.'
+};
+/* =================================== */
+
+document.querySelectorAll('[data-fill]').forEach(el => { el.textContent = CONFIG[el.dataset.fill]; });
+document.title = `${CONFIG.groom} & ${CONFIG.bride} - The Jumagi`;
+
+const stage = document.getElementById('stage');
+const batsLayer = document.getElementById('bats');
+const flash = document.getElementById('flash');
+const fade = document.getElementById('fade');
+const scenes = [...document.querySelectorAll('.scene')];
+const $ = id => document.getElementById(id);
+
+/* ---------- skyline ---------- */
+function buildSkyline(svg, { fill, windows, minH, maxH, seed }) {
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let x = -20, html = '';
+  while (x < 1620) {
+    const w = 45 + rnd() * 80, h = minH + rnd() * (maxH - minH);
+    html += `<rect x="${x}" y="${300 - h}" width="${w + 1}" height="${h}" fill="${fill}"/>`;
+    if (rnd() > .65) html += `<polygon points="${x},${300 - h} ${x + w / 2},${300 - h - 40 - rnd() * 30} ${x + w},${300 - h}" fill="${fill}"/>`;
+    if (windows) for (let wy = 300 - h + 14; wy < 290; wy += 15)
+      for (let wx = x + 8; wx < x + w - 8; wx += 12)
+        if (rnd() > .62) html += `<rect x="${wx}" y="${wy}" width="5" height="7" fill="#ffd6e0" opacity="${(.35 + rnd() * .55).toFixed(2)}"/>`;
+    x += w;
+  }
+  svg.innerHTML = html;
+}
+buildSkyline($('sky-back'), { fill: '#7a2a45', windows: false, minH: 80, maxH: 210, seed: 7 });
+buildSkyline($('sky-front'), { fill: '#150810', windows: true, minH: 50, maxH: 180, seed: 42 });
+
+/* ---------- rain ---------- */
+const canvas = $('rain'), ctx = canvas.getContext('2d');
+let drops = [];
+function sizeRain() {
+  canvas.width = stage.clientWidth; canvas.height = stage.clientHeight;
+  drops = Array.from({ length: 160 }, () => ({
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+    l: 10 + Math.random() * 28, v: 10 + Math.random() * 12, a: .25 + Math.random() * .55
+  }));
+}
+function drawRain() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 1;
+  for (const d of drops) {
+    ctx.strokeStyle = `rgba(255,255,255,${d.a})`;
+    ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * .25, d.y + d.l); ctx.stroke();
+    d.y += d.v; d.x -= d.v * .25;
+    if (d.y > canvas.height) { d.y = -d.l; d.x = Math.random() * (canvas.width + 120); }
+  }
+  requestAnimationFrame(drawRain);
+}
+sizeRain(); drawRain(); addEventListener('resize', sizeRain);
+
+/* ---------- bats ---------- */
+function spawnBat({ size, y, dur, dir = 1, delay = 0, color }) {
+  const el = document.createElement('div');
+  el.className = 'bat';
+  el.style.width = size + '%'; el.style.top = y + '%';
+  if (color) el.style.fill = color;
+  el.innerHTML = '<svg viewBox="0 0 100 50"><use href="#bat-shape"/></svg>';
+  batsLayer.appendChild(el);
+  const from = dir > 0 ? '-8%' : '108%', to = dir > 0 ? '108%' : '-8%';
+  const a = el.animate([{ left: from }, { left: to }], { duration: dur, delay, easing: 'linear', fill: 'both' });
+  a.onfinish = () => el.remove();
+}
+function flock(n, { yMin = 5, yMax = 55, dir = 1, big = false } = {}) {
+  for (let i = 0; i < n; i++) spawnBat({
+    size: (big ? 2.5 : 1.2) + Math.random() * (big ? 2.5 : 1.8),
+    y: yMin + Math.random() * (yMax - yMin),
+    dur: 4500 + Math.random() * 3500, dir, delay: Math.random() * 1500
+  });
+}
+function swarm() {
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement('div');
+    el.className = 'bat';
+    el.style.width = '9%';
+    el.style.left = (Math.random() * 95 - 5) + '%'; el.style.top = (Math.random() * 90 - 10) + '%';
+    el.innerHTML = '<svg viewBox="0 0 100 50"><use href="#bat-shape"/></svg>';
+    batsLayer.appendChild(el);
+    const a = el.animate(
+      [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .6 }, { transform: 'scale(3.5)', opacity: 1 }],
+      { duration: 900 + Math.random() * 500, delay: Math.random() * 500, easing: 'ease-in', fill: 'both' });
+    a.onfinish = () => setTimeout(() => el.remove(), 400);
+  }
+}
+
+/* ---------- video timeline ---------- */
+const TOTAL = 25000;                                   // length of the video in ms
+let timers = [], flockTimer = null;
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+const bar = $('bar'), replay = $('replay');
+
+function show(id, rain) {
+  const prev = scenes.find(s => s.classList.contains('active'));
+  scenes.forEach(s => { s.classList.remove('leave'); s.classList.toggle('active', s.id === id); });
+  if (prev && prev.id !== id) { prev.classList.add('leave'); setTimeout(() => prev.classList.remove('leave'), 900); }
+  stage.classList.toggle('rain', !!rain);
+}
+function lightning() {
+  flash.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .1, offset: .3 }, { opacity: .8, offset: .45 }, { opacity: 0 }],
+    { duration: 700, easing: 'ease-out' });
+}
+function startFlock(opts) {
+  clearInterval(flockTimer);
+  flock(8, opts);
+  flockTimer = setInterval(() => flock(3, opts), 900);
+}
+
+function play() {
+  timers.forEach(clearTimeout); timers = []; clearInterval(flockTimer);
+  batsLayer.innerHTML = ''; fade.classList.remove('on'); replay.classList.add('hidden');
+  scenes.forEach(s => s.classList.remove('active', 'leave'));
+  bar.style.transition = 'none'; bar.style.width = '0';
+  void stage.offsetWidth;                              // restart CSS animations
+  bar.style.transition = `width ${TOTAL}ms linear`; bar.style.width = '100%';
+
+  show('s-intro', true);
+  at(3800, lightning);
+  at(4500, () => show('s-title', false));
+  at(5200, () => flock(10, { yMin: 25, yMax: 80 }));
+  at(7600, swarm);
+  at(8900, () => { show('s-official', true); startFlock({ yMin: 5, yMax: 60 }); });
+  at(13800, () => { show('s-sky', false); startFlock({ yMin: 25, yMax: 55 }); });
+  at(17800, () => fade.classList.add('on'));
+  at(18900, () => {
+    clearInterval(flockTimer); batsLayer.innerHTML = '';
+    show('s-date', true); fade.classList.remove('on');
+  });
+  at(TOTAL, () => replay.classList.remove('hidden'));
+}
+
+replay.addEventListener('click', play);
+document.fonts.ready.then(play);                       // plays automatically when the page opens
+</script>
+</body>
+</html>
